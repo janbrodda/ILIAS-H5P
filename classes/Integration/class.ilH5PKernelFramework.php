@@ -399,7 +399,7 @@ class ilH5PKernelFramework implements H5PFrameworkInterface
      */
     public function getLibraryFileUrl($library_folder_name, $file_name): string
     {
-        return "/" . IContainer::H5P_STORAGE_DIR . "/libraries/" . $library_folder_name . "/" . $file_name;
+        return ILIAS_HTTP_PATH . "/" . IContainer::H5P_STORAGE_DIR . "/libraries/" . $library_folder_name . "/" . $file_name;
     }
 
     /**
@@ -1371,7 +1371,7 @@ class ilH5PKernelFramework implements H5PFrameworkInterface
     protected function deleteLibraryFiles(ILibrary $installed_library): void
     {
         H5PCore::deleteFileTree(
-            IContainer::H5P_STORAGE_DIR . "/libraries/" .
+            IContainer::H5P_STORAGE_PATH . "/libraries/" .
             $installed_library->getMachineName() . "-" .
             $installed_library->getMajorVersion() . "." .
             $installed_library->getMinorVersion()

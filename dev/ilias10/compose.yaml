@@ -1,0 +1,54 @@
+name: ilias-h5p-10
+
+services:
+  mysql:
+    image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
+    environment:
+      MARIADB_DATABASE: ilias
+      MARIADB_USER: ilias
+      MARIADB_PASSWORD: local-h5p-db-only
+      MARIADB_ROOT_PASSWORD: local-h5p-db-root-only
+    # The upstream install dump exceeds MariaDB's row-size limit with utf8mb4.
+    command: ["--character-set-server=utf8", "--collation-server=utf8_general_ci"]
+    volumes:
+      - database-utf8:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ilias:
+    image: srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8100:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --max-time 4 --header 'Host: localhost:8100' 'http://127.0.0.1/login.php?cmd=force_login' | grep -q '<form'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 60
+    environment:
+      ILIAS_AUTO_SETUP: "1"
+      ILIAS_AUTO_UPDATE: "0"
+      ILIAS_DB_HOST: mysql
+      ILIAS_DB_USER: ilias
+      ILIAS_DB_PASSWORD: local-h5p-db-only
+      ILIAS_DB_NAME: ilias
+      ILIAS_CLIENT_NAME: h5pdev
+      ILIAS_HTTP_PATH: http://localhost:8100
+      ILIAS_ROOT_PASSWORD: local-h5p-admin-only
+      ILIAS_MEMORY_LIMIT: 512M
+    volumes:
+      - webdata-utf8:/var/www/html/public/data
+      - iliasdata-utf8:/var/iliasdata/ilias
+      - plugin-source:/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject/H5P
+
+volumes:
+  database-utf8:
+  webdata-utf8:
+  iliasdata-utf8:
+  plugin-source:

@@ -1,5 +1,16 @@
 # H5P ILIAS Plugin
 
+> **Fork status:** This repository preserves the history of
+> [srsolutionsag/H5P](https://github.com/srsolutionsag/H5P).
+> `release_10` is a development branch based on upstream `release_9`, not an
+> ILIAS 10 release. Initial integration tests pass on ILIAS 10.12 / PHP 8.3;
+> production readiness and ILIAS 11 support have **not** been established yet.
+> See [compatibility analysis](docs/ILIAS-10-11-COMPATIBILITY.md) and
+> [porting results](docs/ILIAS-10-PORTING-RESULTS.md).
+> The [ILIAS 9 → 10 upgrade and rollback test](docs/ILIAS-9-UPGRADE-RESULTS.md)
+> also passes with synthetic data.
+> Upstream updates are described in [fork maintenance](docs/FORK-MAINTENANCE.md).
+
 Add H5P contents in repository objects
 
 This is an OpenSource project by sr solutions ag, CH-Burgdorf (https://sr.solutions)
@@ -8,20 +19,30 @@ This project is licensed under the GPL-3.0-only license
 
 ## Requirements
 
-* ILIAS 9.0 - 9.999
-* PHP >=8.1
+* Development target: ILIAS 10.0 - 10.999, PHP >=8.2 and <8.4
+* Tested so far: ILIAS 10.12.0 / PHP 8.3.36; PHP 8.2 testing is still pending
+* ILIAS 9 users should stay on `release_9`; ILIAS 11 is not enabled on this branch
 
 ## Installation
 
-Start at your ILIAS root directory
+For the local test environment see [dev/ilias10](dev/ilias10/README.md).
+Do not use this development branch in production yet.
+
+For an ILIAS 10 installation, the plugin must be placed in the following
+directory relative to the ILIAS root (note the `public/` prefix):
 
 ```bash
-mkdir -p Customizing/global/plugins/Services/Repository/RepositoryObject
-cd Customizing/global/plugins/Services/Repository/RepositoryObject
-git clone https://github.com/srsolutionsag/H5P.git H5P
+public/Customizing/global/plugins/Services/Repository/RepositoryObject/H5P
 ```
 
-Update, activate and config the plugin in the ILIAS Plugin Administration
+Use the fork's `release_10` checkout, not upstream `release_9`. Rebuild ILIAS'
+Composer autoload map and static artifacts (`php cli/setup.php build -y`), then
+install, activate and configure the plugin in Administration > Plugins.
+For upgrades, keep the existing database and files; do **not** uninstall first.
+Keep the browser URL relative to the webroot: do not add `public/` to asset URLs.
+
+The upstream author and support information below is preserved for attribution.
+The upstream SLA does not cover this fork's modifications.
 
 ## Description
 

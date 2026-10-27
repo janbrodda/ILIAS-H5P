@@ -24,7 +24,11 @@ class ilH5PImporter extends ilXmlImporter
         string $a_xml,
         ilImportMapping $a_mapping
     ): void {
-        $imported_xhfp_obj_id = (int) $a_mapping->getMapping('Services/Container', 'objs', $a_id);
+        $mapped_id = $a_mapping->getMapping('components/ILIAS/Container', 'objs', $a_id);
+        if ($mapped_id === null || !ctype_digit($mapped_id) || (int) $mapped_id <= 0) {
+            throw new UnexpectedValueException('Missing or invalid H5P import object mapping for ' . $a_id);
+        }
+        $imported_xhfp_obj_id = (int) $mapped_id;
 
         $container = $this->getContainer();
 

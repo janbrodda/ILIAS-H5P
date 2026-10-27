@@ -16,6 +16,7 @@ use ILIAS\DI\Container;
 class ilH5PPlugin extends ilRepositoryObjectPlugin implements ITranslator
 {
     public const PLUGIN_DIR = "./Customizing/global/plugins/Services/Repository/RepositoryObject/H5P/";
+    public const PLUGIN_PATH = __DIR__ . "/../";
     public const PLUGIN_NAME = "H5P";
     public const PLUGIN_ID = "xhfp";
 
@@ -32,7 +33,6 @@ class ilH5PPlugin extends ilRepositoryObjectPlugin implements ITranslator
         ilComponentRepositoryWrite $component_repository,
         string $id
     ) {
-        global $DIC;
         parent::__construct($db, $component_repository, $id);
 
         // this plugin might be called by the cron-hook plugin, which allows
@@ -41,8 +41,6 @@ class ilH5PPlugin extends ilRepositoryObjectPlugin implements ITranslator
         if (!defined('ILIAS_HTTP_PATH')) {
             define('ILIAS_HTTP_PATH', ilUtil::_getHttpPath());
         }
-
-        $this->h5p_container = new ilH5PContainer($this, $DIC);
     }
 
     /**
@@ -84,6 +82,12 @@ class ilH5PPlugin extends ilRepositoryObjectPlugin implements ITranslator
 
     public function getContainer(): IContainer
     {
+        // CLI setup loads plugins before client-specific constants are defined.
+        // Only initialize runtime services once a caller actually needs them.
+        if ($this->h5p_container === null) {
+            global $DIC;
+            $this->h5p_container = new ilH5PContainer($this, $DIC);
+        }
         return $this->h5p_container;
     }
 
@@ -92,7 +96,7 @@ class ilH5PPlugin extends ilRepositoryObjectPlugin implements ITranslator
      */
     protected function uninstallCustom(): void
     {
-        H5PCore::deleteFileTree(IContainer::H5P_STORAGE_DIR);
+        H5PCore::deleteFileTree(IContainer::H5P_STORAGE_PATH);
 
         $this->db->dropTable('rep_robj_xhfp_cnt', false);
         $this->db->dropTable('rep_robj_xhfp_cont', false);

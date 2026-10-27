@@ -269,7 +269,7 @@ class ilH5PContentGUI extends ilH5PAbstractGUI
 
         $this->h5p_container->getExportKernel()->filterParameters($content);
 
-        $export_file = IContainer::H5P_STORAGE_DIR . "/exports/" . $content["slug"] . "-" . $content["id"] . ".h5p";
+        $export_file = IContainer::H5P_STORAGE_PATH . "/exports/" . $content["slug"] . "-" . $content["id"] . ".h5p";
 
         ilFileDelivery::deliverFileAttached($export_file, $content["slug"] . ".h5p", null, true);
     }

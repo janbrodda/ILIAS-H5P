@@ -342,7 +342,7 @@ class Renderer extends DecoratedRenderer
     protected function getPluginTemplate(string $template_name): Template
     {
         return $this->template_factory->getTemplate(
-            \ilH5PPlugin::PLUGIN_DIR . "templates/default/$template_name",
+            \ilH5PPlugin::PLUGIN_PATH . "templates/default/$template_name",
             true,
             true
         );
@@ -454,7 +454,7 @@ class Renderer extends DecoratedRenderer
     protected function getIliasTemplate(string $component, string $template_name): Template
     {
         return $this->template_factory->getTemplate(
-            "src/UI/templates/default/$component/$template_name",
+            "components/ILIAS/UI/src/templates/default/$component/$template_name",
             true,
             true
         );

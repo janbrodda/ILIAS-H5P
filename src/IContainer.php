@@ -17,6 +17,9 @@ interface IContainer
      */
     public const H5P_STORAGE_DIR = \ILIAS_WEB_DIR . "/" . \CLIENT_ID . "/h5p";
 
+    /** Absolute filesystem path; unlike H5P_STORAGE_DIR this is never a URL. */
+    public const H5P_STORAGE_PATH = \CLIENT_WEB_DIR . "/h5p";
+
     /**
      * Holds the path of the H5P editor package relative to the
      * ILIAS root directory (accessible via web).

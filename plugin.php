@@ -1,9 +1,9 @@
 <?php
 
 $id = "xhfp";
-$version = "6.5.1";
-$ilias_min_version = "9.0";
-$ilias_max_version  = "9.999";
+$version = "7.0.0-dev";
+$ilias_min_version = "10.0";
+$ilias_max_version  = "10.999";
 $responsible        = "sr solutions ag";
 $responsible_mail   = "support@sr.solutions";
 $supports_export    = true;
