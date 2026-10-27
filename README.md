@@ -2,13 +2,13 @@
 
 > **Fork status:** This repository preserves the history of
 > [srsolutionsag/H5P](https://github.com/srsolutionsag/H5P).
-> `release_10` is a development branch based on upstream `release_9`, not an
-> ILIAS 10 release. Initial integration tests pass on ILIAS 10.12 / PHP 8.3;
-> production readiness and ILIAS 11 support have **not** been established yet.
-> See [compatibility analysis](docs/ILIAS-10-11-COMPATIBILITY.md) and
-> [porting results](docs/ILIAS-10-PORTING-RESULTS.md).
-> The [ILIAS 9 → 10 upgrade and rollback test](docs/ILIAS-9-UPGRADE-RESULTS.md)
-> also passes with synthetic data.
+> `release_11` builds on the tested `release_10` fork and targets **ILIAS 11**.
+> Initial integration tests pass on ILIAS 11.5 with PHP 8.3 and 8.4.
+> This is a development branch, **not a production release**.
+> See [ILIAS 11 porting results](docs/ILIAS-11-PORTING-RESULTS.md).
+> The [ILIAS 10 → 11 upgrade and rollback test](docs/ILIAS-10-11-UPGRADE-RESULTS.md)
+> also passes with synthetic data. The historical
+> [ILIAS 9 → 10 test](docs/ILIAS-9-UPGRADE-RESULTS.md) is documented separately.
 > Upstream updates are described in [fork maintenance](docs/FORK-MAINTENANCE.md).
 
 Add H5P contents in repository objects
@@ -19,23 +19,23 @@ This project is licensed under the GPL-3.0-only license
 
 ## Requirements
 
-* Development target: ILIAS 10.0 - 10.999, PHP >=8.2 and <8.4
-* Tested so far: ILIAS 10.12.0 / PHP 8.3.36; PHP 8.2 testing is still pending
-* ILIAS 9 users should stay on `release_9`; ILIAS 11 is not enabled on this branch
+* Development target: ILIAS 11.0 - 11.999, PHP >=8.3 and <8.5
+* Tested: ILIAS 11.5.0 with PHP 8.3.36 and PHP 8.4.27
+* ILIAS 10 users must use `release_10`; ILIAS 9 users must use `release_9`
 
 ## Installation
 
-For the local test environment see [dev/ilias10](dev/ilias10/README.md).
+For the local test environment see [dev/ilias11](dev/ilias11/README.md).
 Do not use this development branch in production yet.
 
-For an ILIAS 10 installation, the plugin must be placed in the following
+For an ILIAS 11 installation, the plugin must be placed in the following
 directory relative to the ILIAS root (note the `public/` prefix):
 
 ```bash
 public/Customizing/global/plugins/Services/Repository/RepositoryObject/H5P
 ```
 
-Use the fork's `release_10` checkout, not upstream `release_9`. Rebuild ILIAS'
+Use the fork's `release_11` checkout, not upstream `release_9`. Rebuild ILIAS'
 Composer autoload map and static artifacts (`php cli/setup.php build -y`), then
 install, activate and configure the plugin in Administration > Plugins.
 For upgrades, keep the existing database and files; do **not** uninstall first.

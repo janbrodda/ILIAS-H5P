@@ -5,13 +5,16 @@ declare(strict_types=1);
 use srag\Plugins\H5P\File\IFileRepository;
 use srag\Plugins\H5P\ITranslator;
 use srag\Plugins\H5P\IContainer;
-use ILIAS\Cron\Schedule\CronJobScheduleType;
+use ILIAS\Cron\CronJob;
+use ILIAS\Cron\Job\JobManager;
+use ILIAS\Cron\Job\JobResult;
+use ILIAS\Cron\Job\Schedule\JobScheduleType;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
  */
-class ilH5PDeleteExportsJob extends ilCronJob
+class ilH5PDeleteExportsJob extends CronJob
 {
     public const CRON_JOB_ID = ilH5PPlugin::PLUGIN_ID . "_delete_exports";
 
@@ -21,7 +24,7 @@ class ilH5PDeleteExportsJob extends ilCronJob
     protected $translator;
 
     /**
-     * @var ilCronManager
+     * @var JobManager
      */
     protected $cron_manager;
 
@@ -32,7 +35,7 @@ class ilH5PDeleteExportsJob extends ilCronJob
 
     public function __construct(
         ITranslator $translator,
-        ilCronManager $cron_manager,
+        JobManager $cron_manager,
         ilLogger $log
     ) {
         $this->translator = $translator;
@@ -43,9 +46,9 @@ class ilH5PDeleteExportsJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function getDefaultScheduleType(): CronJobScheduleType
+    public function getDefaultScheduleType(): JobScheduleType
     {
-        return CronJobScheduleType::SCHEDULE_TYPE_WEEKLY;
+        return JobScheduleType::WEEKLY;
     }
 
     /**
@@ -99,17 +102,17 @@ class ilH5PDeleteExportsJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function run(): ilCronJobResult
+    public function run(): JobResult
     {
-        $result = new ilCronJobResult();
+        $result = new JobResult();
         $status = true;
 
         $export_dir = IContainer::H5P_STORAGE_PATH . "/exports";
         if (file_exists($export_dir)) {
             $status = $this->deleteDirectory($export_dir);
-            $result->setStatus(($status) ? ilCronJobResult::STATUS_OK : ilCronJobResult::STATUS_FAIL);
+            $result->setStatus(($status) ? JobResult::STATUS_OK : JobResult::STATUS_FAIL);
         } else {
-            $result->setStatus(ilCronJobResult::STATUS_NO_ACTION);
+            $result->setStatus(JobResult::STATUS_NO_ACTION);
         }
 
         return $result;

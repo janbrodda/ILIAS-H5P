@@ -58,7 +58,7 @@ class ilH5PClientDataProvider implements IClientDataProvider
     /**
      * @inheritDoc
      */
-    public function getContentIntegration(IContent $content, IContentUserData $current_state = null): ClientData
+    public function getContentIntegration(IContent $content, ?IContentUserData $current_state = null): ClientData
     {
         $content_data = $this->h5p_kernel->loadContent($content->getContentId());
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use srag\Plugins\H5P\IRepositoryFactory;
 use srag\Plugins\H5P\ICronJobFactory;
 use srag\Plugins\H5P\ITranslator;
+use ILIAS\Cron\CronJob;
+use ILIAS\Cron\Job\JobManager;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
@@ -28,7 +30,7 @@ class ilH5PCronJobFactory implements ICronJobFactory
     protected $h5p_kernel;
 
     /**
-     * @var ilCronManager
+     * @var JobManager
      */
     protected $cron_manager;
 
@@ -41,7 +43,7 @@ class ilH5PCronJobFactory implements ICronJobFactory
         IRepositoryFactory $repositories,
         ITranslator $translator,
         H5PCore $h5p_kernel,
-        ilCronManager $cron_manager,
+        JobManager $cron_manager,
         ilLogger $log
     ) {
         $this->repositories = $repositories;
@@ -54,7 +56,7 @@ class ilH5PCronJobFactory implements ICronJobFactory
     /**
      * @inheritDoc
      */
-    public function getInstance(string $job_id): ?\ilCronJob
+    public function getInstance(string $job_id): ?CronJob
     {
         switch ($job_id) {
             case ilH5PDeleteOldEventsJob::CRON_JOB_ID:

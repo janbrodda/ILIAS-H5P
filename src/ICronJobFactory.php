@@ -10,12 +10,12 @@ interface ICronJobFactory
     /**
      * Returns a single instance of an ILIAS cron job for the given job id.
      */
-    public function getInstance(string $job_id): ?\ilCronJob;
+    public function getInstance(string $job_id): ?\ILIAS\Cron\CronJob;
 
     /**
      * Returns all available ILIAS cron job instances.
      *
-     * @return \ilCronJob[]
+     * @return \ILIAS\Cron\CronJob[]
      */
     public function getAll(): array;
 }

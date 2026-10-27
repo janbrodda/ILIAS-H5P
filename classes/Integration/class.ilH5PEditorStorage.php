@@ -219,7 +219,7 @@ class ilH5PEditorStorage implements H5peditorStorage
      *
      * @see H5PDefaultStorage::saveFile()
      */
-    protected static function replicateDefaultStoragePath(H5peditorFile $file, int $content_id = null): string
+    protected static function replicateDefaultStoragePath(H5peditorFile $file, ?int $content_id = null): string
     {
         // an empty() is used to catch values like 0 as well, which is dumb but
         // needs to be done.

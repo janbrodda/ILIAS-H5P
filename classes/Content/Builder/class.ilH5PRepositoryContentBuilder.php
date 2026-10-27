@@ -101,7 +101,7 @@ class ilH5PRepositoryContentBuilder
     /**
      * @return Component[]
      */
-    public function buildContent(IContent $content = null, IContentUserData $state = null): array
+    public function buildContent(?IContent $content = null, ?IContentUserData $state = null): array
     {
         $contents_of_object = $this->content_repository->getContentsByObject($this->object->getId());
         $user_results_of_object = $this->orderResultsByContent($contents_of_object, $this->getCurrentUserResults());

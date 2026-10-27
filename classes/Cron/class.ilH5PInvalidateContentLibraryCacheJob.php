@@ -5,14 +5,17 @@ declare(strict_types=1);
 use srag\Plugins\H5P\File\IFileRepository;
 use srag\Plugins\H5P\ITranslator;
 use srag\Plugins\H5P\IContainer;
-use ILIAS\Cron\Schedule\CronJobScheduleType;
+use ILIAS\Cron\CronJob;
+use ILIAS\Cron\Job\JobManager;
+use ILIAS\Cron\Job\JobResult;
+use ILIAS\Cron\Job\Schedule\JobScheduleType;
 use srag\Plugins\H5P\Content\IContentRepository;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
  */
-class ilH5PInvalidateContentLibraryCacheJob extends ilCronJob
+class ilH5PInvalidateContentLibraryCacheJob extends CronJob
 {
     public const CRON_JOB_ID = ilH5PPlugin::PLUGIN_ID . "_invalidate_content_library_cache";
 
@@ -27,7 +30,7 @@ class ilH5PInvalidateContentLibraryCacheJob extends ilCronJob
     protected $translator;
 
     /**
-     * @var ilCronManager
+     * @var JobManager
      */
     protected $cron_manager;
 
@@ -39,7 +42,7 @@ class ilH5PInvalidateContentLibraryCacheJob extends ilCronJob
     public function __construct(
         IContentRepository $content_repository,
         ITranslator $translator,
-        ilCronManager $cron_manager,
+        JobManager $cron_manager,
         ilLogger $log
     ) {
         $this->content_repository = $content_repository;
@@ -51,9 +54,9 @@ class ilH5PInvalidateContentLibraryCacheJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function getDefaultScheduleType(): CronJobScheduleType
+    public function getDefaultScheduleType(): JobScheduleType
     {
-        return CronJobScheduleType::SCHEDULE_TYPE_WEEKLY;
+        return JobScheduleType::WEEKLY;
     }
 
     /**
@@ -107,18 +110,18 @@ class ilH5PInvalidateContentLibraryCacheJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function run(): ilCronJobResult
+    public function run(): JobResult
     {
-        $result = new ilCronJobResult();
+        $result = new JobResult();
 
         try {
             foreach ($this->content_repository->getAllContents() as $content) {
                 $content->setFiltered("");
                 $this->content_repository->storeContent($content);
             }
-            $result->setStatus(ilCronJobResult::STATUS_OK);
+            $result->setStatus(JobResult::STATUS_OK);
         } catch (Throwable $any) {
-            $result->setStatus(ilCronJobResult::STATUS_FAIL);
+            $result->setStatus(JobResult::STATUS_FAIL);
             $this->exception($any);
         }
 

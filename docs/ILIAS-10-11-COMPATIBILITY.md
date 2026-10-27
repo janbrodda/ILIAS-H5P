@@ -3,6 +3,9 @@
 ## Status und Prüfgrenzen
 
 Stand der ursprünglichen Analyse: 27.10.2026, **keine Laufzeitfreigabe**.
+Für den inzwischen angelegten Branch `release_11` gilt der separate
+[11er-Portierungsbericht](ILIAS-11-PORTING-RESULTS.md). Die folgenden Aussagen
+zu Metadaten und offenen 11er-Arbeiten sind der historische Ausgangsstand.
 Die ersten Anpassungen und ILIAS-10-Integrationstests sind inzwischen umgesetzt:
 siehe [aktueller Portierungsstand](ILIAS-10-PORTING-RESULTS.md).
 `plugin.php` ist jetzt für den ILIAS-10-Entwicklungsstand `7.0.0-dev` eingerichtet;

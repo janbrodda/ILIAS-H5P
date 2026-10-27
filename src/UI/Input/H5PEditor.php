@@ -7,7 +7,7 @@ namespace srag\Plugins\H5P\UI\Input;
 use srag\Plugins\H5P\Content\ContentEditorData;
 use srag\Plugins\H5P\UI\Factory as H5PComponentFactory;
 use ILIAS\UI\Implementation\Component\Input\Field\Group;
-use ILIAS\UI\Implementation\Component\Input\InputData;
+use ILIAS\UI\Component\Input\InputData;
 use ILIAS\UI\Component\Input\Field\Factory as FieldFactory;
 use ILIAS\Refinery\Factory as Refinery;
 use ILIAS\Data\Result\Ok;

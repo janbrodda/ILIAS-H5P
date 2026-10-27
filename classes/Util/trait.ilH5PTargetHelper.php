@@ -42,7 +42,7 @@ trait ilH5PTargetHelper
     /**
      * @param string[]|string $target
      */
-    protected function getFormAction($target, string $command = null, array $options = []): string
+    protected function getFormAction($target, ?string $command = null, array $options = []): string
     {
         $target = $this->toArray($target);
         $this->checkArgListElements('target', $target, 'string');

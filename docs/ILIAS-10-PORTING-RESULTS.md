@@ -1,7 +1,9 @@
 # ILIAS-10-Portierung: Entwicklungsstand
 
 Stand: 27.10.2026, Branch `release_10`, Plugin-Metadaten `7.0.0-dev`.
-**Keine Produktionsfreigabe. ILIAS 11 ist noch nicht portiert.**
+**Keine Produktionsfreigabe.** Dieser Bericht beschreibt ausschließlich die
+10er-Linie. Die inzwischen auf `release_11` umgesetzten Anpassungen stehen im
+[separaten 11er-Bericht](ILIAS-11-PORTING-RESULTS.md).
 
 ## Implementiert
 
@@ -99,7 +101,8 @@ es wurde nichts aus fremden oder produktiven Datenbeständen entfernt.
 - Skins, Unterverzeichnis-URL, CSP, Sprachen und längerfristige Logprüfung.
 - CI-Anbindung und Überarbeitung/Ausführung der alten PHPUnit-Tests.
 - Eigene Release-Verantwortlichkeit/Supportkontakt festlegen.
-- Anschließend separater `release_11`-Branch und ILIAS-11/PHP-8.3-/8.4-Testmatrix.
+- Die nachfolgende `release_11`-Portierung und PHP-8.3-/8.4-Testmatrix werden
+  inzwischen im separaten 11er-Bericht dokumentiert.
 
 Dieser Bericht dokumentiert die Tests vor der ersten Veröffentlichung des Forks.
 Für den aktuellen Veröffentlichungsstand ist die Git-Historie maßgeblich;

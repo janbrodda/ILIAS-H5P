@@ -8,8 +8,12 @@
 - Die vollständige Git-Historie und sämtliche beim Abruf verfügbaren Tags
   wurden übernommen, ohne Historie umzuschreiben.
 - `release_5` bis `release_9` sind lokale, unveränderte Upstream-Branches.
-- `release_10` ist der aktive Entwicklungsbranch, zunächst auf derselben Basis.
-- `release_11` wird erst von der stabilisierten 10er-Portierung abgezweigt.
+- `release_10` enthält die getestete 10er-Portierung, veröffentlicht als
+  Commit `3df16ee6` auf Codeberg; historische Branches und Upstream-Tags sind
+  ebenfalls veröffentlicht.
+- `release_11` ist davon abgezweigt und enthält ausschließlich die weitere
+  11er-Portierung. Aktueller Zielstand und Tests stehen im
+  [11er-Portierungsbericht](ILIAS-11-PORTING-RESULTS.md).
 
 Ein Fork ist kein automatisch überschriebenes Mirror-Repository. Eigene
 Änderungen gehören nicht auf die historischen Upstream-Branches. Kein
@@ -27,6 +31,9 @@ git switch release_10
 git merge release_9
 ```
 
+Änderungen aus der 10er-Linie anschließend bewusst nach `release_11` übernehmen.
+11er-spezifische API-Anpassungen nicht nach `release_10` zurückmergen.
+
 Vorher muss der Arbeitsbaum sauber sein. Konflikte einzeln lösen und danach die
 Kompatibilitäts- und Regressionstests erneut ausführen. Andere historische
 Branches bei Bedarf ebenfalls ausschließlich per Fast-Forward aktualisieren.
@@ -42,6 +49,9 @@ git push origin release_5 release_6 release_7 release_8 release_9
 git push origin --tags
 git push -u origin release_10
 ```
+
+Die getrennte 11er-Linie wird mit `git push -u origin release_11` veröffentlicht;
+sie ersetzt oder überschreibt den 10er-Branch nicht.
 
 Den Default-Branch auf Codeberg anschließend bewusst auswählen. Der Branchname
 `release_10` bedeutet während der Entwicklung keine Produktionsfreigabe.

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a9e3b1ab67b509b12bcd53427d77d9f3",
+    "content-hash": "2a9ba960acd6c6e7ac03409030631164",
     "packages": [
         {
             "name": "h5p/h5p-core",
@@ -136,7 +136,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.2 <8.4"
+        "php": ">=8.3 <8.5"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

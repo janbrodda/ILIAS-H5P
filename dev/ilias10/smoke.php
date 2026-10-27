@@ -11,7 +11,9 @@ chdir('/var/www/html');
 ob_start();
 require 'vendor/composer/vendor/autoload.php';
 
-$startup = new ilCronStartUp('h5pdev', 'root');
+$startup = class_exists(\ILIAS\Cron\CLI\StartUp::class)
+    ? new \ILIAS\Cron\CLI\StartUp('h5pdev', 'root')
+    : new ilCronStartUp('h5pdev', 'root');
 $startup->authenticate();
 
 function check(bool $condition, string $label): void
@@ -30,6 +32,16 @@ try {
     check($plugin->isActive(), 'Plugin active in CLI context');
     check($container->getFileStorage() instanceof H5PDefaultStorage, 'H5P storage constructed');
     check(count($container->getCronJobFactory()->getAll()) === 5, 'All five cron jobs constructed without running them');
+    if (class_exists(\ILIAS\Cron\CronJob::class)) {
+        foreach ($container->getCronJobFactory()->getAll() as $job) {
+            check($job instanceof \ILIAS\Cron\CronJob, 'ILIAS 11 cron base class: ' . $job->getId());
+            check($job->getDefaultScheduleType() instanceof \ILIAS\Cron\Job\Schedule\JobScheduleType, 'ILIAS 11 schedule enum: ' . $job->getId());
+            check($job->isDue(null, $job->getDefaultScheduleType(), $job->getDefaultScheduleValue()), 'ILIAS 11 scheduling: ' . $job->getId());
+        }
+        check($container->getCronJobFactory()->getInstance('unknown_h5p_test_job') === null, 'Unknown cron job rejected');
+        $method = new ReflectionMethod(\srag\Plugins\H5P\UI\Input\H5PEditor::class, 'withInput');
+        check($method->getParameters()[0]->getType()->getName() === \ILIAS\UI\Component\Input\InputData::class, 'ILIAS 11 public InputData contract');
+    }
     check(\srag\Plugins\H5P\IContainer::H5P_STORAGE_PATH === '/var/www/html/public/data/h5pdev/h5p', 'Storage path uses public client directory');
 
     // Load every plugin class to detect inheritance/signature incompatibilities.

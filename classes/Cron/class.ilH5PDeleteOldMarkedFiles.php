@@ -5,13 +5,16 @@ declare(strict_types=1);
 use srag\Plugins\H5P\File\IFileRepository;
 use srag\Plugins\H5P\ITranslator;
 use srag\Plugins\H5P\IContainer;
-use ILIAS\Cron\Schedule\CronJobScheduleType;
+use ILIAS\Cron\CronJob;
+use ILIAS\Cron\Job\JobManager;
+use ILIAS\Cron\Job\JobResult;
+use ILIAS\Cron\Job\Schedule\JobScheduleType;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
  */
-class ilH5PDeleteOldMarkedFiles extends ilCronJob
+class ilH5PDeleteOldMarkedFiles extends CronJob
 {
     public const CRON_JOB_ID = ilH5PPlugin::PLUGIN_ID . "_delete_old_tmp_files";
 
@@ -26,7 +29,7 @@ class ilH5PDeleteOldMarkedFiles extends ilCronJob
     protected $repository;
 
     /**
-     * @var ilCronManager
+     * @var JobManager
      */
     protected $cron_manager;
 
@@ -38,7 +41,7 @@ class ilH5PDeleteOldMarkedFiles extends ilCronJob
     public function __construct(
         ITranslator $translator,
         IFileRepository $repository,
-        ilCronManager $cron_manager,
+        JobManager $cron_manager,
         ilLogger $log
     ) {
         $this->translator = $translator;
@@ -50,9 +53,9 @@ class ilH5PDeleteOldMarkedFiles extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function getDefaultScheduleType(): CronJobScheduleType
+    public function getDefaultScheduleType(): JobScheduleType
     {
-        return CronJobScheduleType::SCHEDULE_TYPE_DAILY;
+        return JobScheduleType::DAILY;
     }
 
     /**
@@ -106,9 +109,9 @@ class ilH5PDeleteOldMarkedFiles extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function run(): ilCronJobResult
+    public function run(): JobResult
     {
-        $result = new ilCronJobResult();
+        $result = new JobResult();
 
         $current_date = new DateTimeImmutable('today');
         $before_24_hours = $current_date->sub(new DateInterval('P1D'));
@@ -136,7 +139,7 @@ class ilH5PDeleteOldMarkedFiles extends ilCronJob
             $status = $status && $this->deleteDirectory($temp_dir);
         }
 
-        $result->setStatus(($status) ? ilCronJobResult::STATUS_OK : ilCronJobResult::STATUS_FAIL);
+        $result->setStatus(($status) ? JobResult::STATUS_OK : JobResult::STATUS_FAIL);
 
         return $result;
     }

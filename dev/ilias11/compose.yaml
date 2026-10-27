@@ -1,0 +1,54 @@
+name: ${H5P_COMPOSE_PROJECT:-ilias-h5p-11}
+
+services:
+  mysql:
+    image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
+    environment:
+      MARIADB_DATABASE: ilias
+      MARIADB_USER: ilias
+      MARIADB_PASSWORD: local-h5p11-db-only
+      MARIADB_ROOT_PASSWORD: local-h5p11-root-only
+    command: ["--character-set-server=utf8", "--collation-server=utf8_general_ci"]
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ilias:
+    image: ${H5P_ILIAS_IMAGE:-srsolutions/ilias:11-php8.4-apache@sha256:6217f7933210ce6b2c581974292e7c0c78de6ccb2c53ef3d4d655c46816def9d}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${H5P_HTTP_PORT:-8111}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --max-time 4 --header 'Host: localhost:${H5P_HTTP_PORT:-8111}' 'http://127.0.0.1/login.php?cmd=force_login' | grep -q '<form'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 60
+    environment:
+      ILIAS_AUTO_SETUP: "1"
+      ILIAS_AUTO_UPDATE: "0"
+      ILIAS_DB_HOST: mysql
+      ILIAS_DB_USER: ilias
+      ILIAS_DB_PASSWORD: local-h5p11-db-only
+      ILIAS_DB_NAME: ilias
+      ILIAS_CLIENT_NAME: h5pdev
+      ILIAS_HTTP_PATH: http://localhost:${H5P_HTTP_PORT:-8111}
+      ILIAS_ROOT_PASSWORD: local-h5p11-admin-only
+      ILIAS_MEMORY_LIMIT: 512M
+    volumes:
+      - webdata:/var/www/html/public/data
+      - iliasdata:/var/iliasdata/ilias
+      # Mount the parent slot, not an empty H5P directory (which setup detects as a plugin).
+      - plugin-source:/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject
+
+volumes:
+  database:
+  webdata:
+  iliasdata:
+  plugin-source:

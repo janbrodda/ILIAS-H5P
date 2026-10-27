@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 use srag\Plugins\H5P\Event\IEventRepository;
 use srag\Plugins\H5P\ITranslator;
-use ILIAS\Cron\Schedule\CronJobScheduleType;
+use ILIAS\Cron\CronJob;
+use ILIAS\Cron\Job\JobManager;
+use ILIAS\Cron\Job\JobResult;
+use ILIAS\Cron\Job\Schedule\JobScheduleType;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
  */
-class ilH5PDeleteOldEventsJob extends ilCronJob
+class ilH5PDeleteOldEventsJob extends CronJob
 {
     public const CRON_JOB_ID = \ilH5PPlugin::PLUGIN_ID . "_delete_old_events";
 
@@ -25,11 +28,11 @@ class ilH5PDeleteOldEventsJob extends ilCronJob
     protected $event_repository;
 
     /**
-     * @var ilCronManager
+     * @var JobManager
      */
     protected $cron_manager;
 
-    public function __construct(ITranslator $translator, IEventRepository $repository, ilCronManager $cron_manager)
+    public function __construct(ITranslator $translator, IEventRepository $repository, JobManager $cron_manager)
     {
         $this->translator = $translator;
         $this->event_repository = $repository;
@@ -39,9 +42,9 @@ class ilH5PDeleteOldEventsJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function getDefaultScheduleType(): CronJobScheduleType
+    public function getDefaultScheduleType(): JobScheduleType
     {
-        return CronJobScheduleType::SCHEDULE_TYPE_DAILY;
+        return JobScheduleType::DAILY;
     }
 
     /**
@@ -95,15 +98,15 @@ class ilH5PDeleteOldEventsJob extends ilCronJob
     /**
      * @inheritDoc
      */
-    public function run(): ilCronJobResult
+    public function run(): JobResult
     {
-        $result = new ilCronJobResult();
+        $result = new JobResult();
 
         $before_30_days = (time() - H5PEventBase::$log_time);
         $h5p_events = $this->event_repository->getEventsOlderThan($before_30_days);
 
         if (empty($h5p_events)) {
-            $result->setStatus(ilCronJobResult::STATUS_NO_ACTION);
+            $result->setStatus(JobResult::STATUS_NO_ACTION);
             return $result;
         }
 
@@ -112,7 +115,7 @@ class ilH5PDeleteOldEventsJob extends ilCronJob
             $this->cron_manager->ping($this->getId());
         }
 
-        $result->setStatus(ilCronJobResult::STATUS_OK);
+        $result->setStatus(JobResult::STATUS_OK);
 
         return $result;
     }

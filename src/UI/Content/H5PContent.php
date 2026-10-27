@@ -34,7 +34,7 @@ class H5PContent implements Component, JavaScriptBindable
      */
     protected $loading_message = null;
 
-    public function __construct(IContent $content, IContentUserData $state = null)
+    public function __construct(IContent $content, ?IContentUserData $state = null)
     {
         $this->content = $content;
         $this->state = $state;

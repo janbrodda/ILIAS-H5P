@@ -206,7 +206,7 @@ abstract class ilH5PAbstractGUI
      * Redirects to the given target class and command with a permission denied on-
      * screen message.
      */
-    protected function redirectPermissionDenied(string $target_class, string $command = null): void
+    protected function redirectPermissionDenied(string $target_class, ?string $command = null): void
     {
         $this->setFailure($this->translator->txt('permission_denied'));
 

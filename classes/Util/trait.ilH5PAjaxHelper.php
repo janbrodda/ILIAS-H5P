@@ -19,7 +19,7 @@ trait ilH5PAjaxHelper
         $this->getHttpService()->close();
     }
 
-    protected function sendFailure(int $code, string $human_message = null, string $robot_message = null): void
+    protected function sendFailure(int $code, ?string $human_message = null, ?string $robot_message = null): void
     {
         H5PCore::ajaxError($human_message, $robot_message, $code);
         $this->getHttpService()->close();

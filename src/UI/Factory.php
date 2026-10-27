@@ -95,7 +95,7 @@ class Factory
         );
     }
 
-    public function editor(string $label, string $byline = null): H5PEditor
+    public function editor(string $label, ?string $byline = null): H5PEditor
     {
         return new H5PEditor(
             $this,
@@ -108,7 +108,7 @@ class Factory
         );
     }
 
-    public function content(IContent $content, IContentUserData $state = null): H5PContent
+    public function content(IContent $content, ?IContentUserData $state = null): H5PContent
     {
         return new H5PContent($content, $state);
     }

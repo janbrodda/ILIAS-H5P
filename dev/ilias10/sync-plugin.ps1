@@ -1,6 +1,6 @@
 param(
     [string] $ComposeFile = (Join-Path $PSScriptRoot 'compose.yaml'),
-    [ValidateSet('ilias', 'ilias10')]
+    [ValidateSet('ilias', 'ilias10', 'ilias11')]
     [string] $Service = 'ilias'
 )
 

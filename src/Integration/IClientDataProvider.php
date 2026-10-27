@@ -12,7 +12,7 @@ use srag\Plugins\H5P\Content\IContent;
  */
 interface IClientDataProvider
 {
-    public function getContentIntegration(IContent $content, IContentUserData $current_state = null): ClientData;
+    public function getContentIntegration(IContent $content, ?IContentUserData $current_state = null): ClientData;
 
     public function getEditorIntegration(): ClientData;
 

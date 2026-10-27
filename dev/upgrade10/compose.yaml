@@ -1,0 +1,113 @@
+name: ilias-h5p-upgrade10
+
+x-database: &database
+  image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
+  environment:
+    MARIADB_DATABASE: ilias
+    MARIADB_USER: ilias
+    MARIADB_PASSWORD: local-upgrade11-db-only
+    MARIADB_ROOT_PASSWORD: local-upgrade11-root-only
+  command: ["--character-set-server=utf8", "--collation-server=utf8_general_ci"]
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+
+x-environment: &environment
+  ILIAS_AUTO_SETUP: "0"
+  ILIAS_AUTO_UPDATE: "0"
+  ILIAS_DB_USER: ilias
+  ILIAS_DB_PASSWORD: local-upgrade11-db-only
+  ILIAS_DB_NAME: ilias
+  ILIAS_CLIENT_NAME: h5pupgrade11
+  ILIAS_ROOT_PASSWORD: local-upgrade11-admin-only
+  ILIAS_MEMORY_LIMIT: 512M
+  H5P_UPGRADE_SOURCE_MAJOR: "10"
+
+services:
+  mysql10:
+    <<: *database
+    volumes:
+      - database10:/var/lib/mysql
+      - backup:/upgrade-backup
+  mysql11:
+    <<: *database
+    volumes:
+      - database11:/var/lib/mysql
+      - backup:/upgrade-backup
+  mysqlrollback:
+    <<: *database
+    volumes:
+      - database-rollback:/var/lib/mysql
+      - backup:/upgrade-backup
+  ilias10:
+    image: srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96
+    depends_on:
+      mysql10:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      ILIAS_AUTO_SETUP: "1"
+      ILIAS_DB_HOST: mysql10
+      ILIAS_HTTP_PATH: http://localhost:8120
+    ports:
+      - "127.0.0.1:8120:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --max-time 4 --header 'Host: localhost:8120' 'http://127.0.0.1/login.php?cmd=force_login' | grep -q '<form'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 60
+    volumes:
+      - web10:/var/www/html/public/data
+      - private10:/var/iliasdata/ilias
+      - plugin10:/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject
+      - backup:/upgrade-backup
+  ilias11:
+    image: srsolutions/ilias:11-php8.4-apache@sha256:6217f7933210ce6b2c581974292e7c0c78de6ccb2c53ef3d4d655c46816def9d
+    depends_on:
+      mysql11:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      ILIAS_DB_HOST: mysql11
+      ILIAS_HTTP_PATH: http://localhost:8121
+    ports:
+      - "127.0.0.1:8121:80"
+    volumes:
+      - web11:/var/www/html/public/data
+      - private11:/var/iliasdata/ilias
+      - plugin11:/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject
+      - backup:/upgrade-backup
+  rollback10:
+    image: srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96
+    depends_on:
+      mysqlrollback:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      ILIAS_DB_HOST: mysqlrollback
+      ILIAS_HTTP_PATH: http://localhost:8122
+    ports:
+      - "127.0.0.1:8122:80"
+    volumes:
+      - web-rollback:/var/www/html/public/data
+      - private-rollback:/var/iliasdata/ilias
+      - plugin-rollback:/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject
+      - backup:/upgrade-backup
+
+volumes:
+  database10:
+  database11:
+  database-rollback:
+  web10:
+  web11:
+  web-rollback:
+  private10:
+  private11:
+  private-rollback:
+  plugin10:
+  plugin11:
+  plugin-rollback:
+  backup:

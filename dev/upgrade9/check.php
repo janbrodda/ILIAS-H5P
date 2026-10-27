@@ -2,9 +2,20 @@
 
 declare(strict_types=1);
 
-// Only for the disposable upgrade test stack, never production.
-if (getenv('ILIAS_CLIENT_NAME') !== 'h5pupgrade' || !in_array(getenv('ILIAS_DB_HOST'), ['mysql9', 'mysql10', 'mysqlrollback'], true)) {
-    throw new RuntimeException('Requires the isolated h5pupgrade stack.');
+// Shared harness for the isolated 9->10 and 10->11 stacks, never production.
+$source_major = (int) (getenv('H5P_UPGRADE_SOURCE_MAJOR') ?: 9);
+if (!in_array($source_major, [9, 10], true)) {
+    throw new RuntimeException('Unsupported upgrade source.');
+}
+$target_major = $source_major + 1;
+$client = $source_major === 9 ? 'h5pupgrade' : 'h5pupgrade11';
+$source_host = 'mysql' . $source_major;
+$target_host = 'mysql' . $target_major;
+$source_plugin = $source_major === 9 ? '6.5.1' : '7.0.0';
+$manifest_path = '/upgrade-backup/manifest' . $source_major . '.json';
+$export_directory = 'upgrade' . $source_major . '-export';
+if (getenv('ILIAS_CLIENT_NAME') !== $client || !in_array(getenv('ILIAS_DB_HOST'), [$source_host, $target_host, 'mysqlrollback'], true)) {
+    throw new RuntimeException('Requires the isolated upgrade stack.');
 }
 $action = $argv[1] ?? '';
 if (!in_array($action, ['install', 'activate', 'seed', 'snapshot', 'verify', 'post'], true)) {
@@ -13,7 +24,9 @@ if (!in_array($action, ['install', 'activate', 'seed', 'snapshot', 'verify', 'po
 chdir('/var/www/html');
 ob_start();
 require is_file('vendor/composer/vendor/autoload.php') ? 'vendor/composer/vendor/autoload.php' : 'libs/composer/vendor/autoload.php';
-$startup = new ilCronStartUp('h5pupgrade', 'root');
+$startup = class_exists(\ILIAS\Cron\CLI\StartUp::class)
+    ? new \ILIAS\Cron\CLI\StartUp($client, 'root')
+    : new ilCronStartUp($client, 'root');
 $startup->authenticate();
 $exit_code = 0;
 
@@ -25,17 +38,17 @@ function check(bool $condition, string $label): void
     echo "PASS: $label\n";
 }
 
-function fixture(string $path): void
+function fixture(string $path, int $source_major): void
 {
     $zip = new ZipArchive();
     check($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true, 'Create upgrade fixture');
     $zip->addFromString('h5p.json', json_encode([
-        'title' => 'ILIAS 9 Altinhalt – äöü', 'language' => 'en', 'mainLibrary' => 'H5P.UpgradeFixture',
+        'title' => 'ILIAS ' . $source_major . ' Altinhalt – äöü', 'language' => 'en', 'mainLibrary' => 'H5P.UpgradeFixture',
         'embedTypes' => ['div', 'iframe'], 'license' => 'U',
         'preloadedDependencies' => [['machineName' => 'H5P.UpgradeFixture', 'majorVersion' => 1, 'minorVersion' => 0]],
     ], JSON_THROW_ON_ERROR));
     $zip->addFromString('content/content.json', json_encode([
-        'text' => 'Altbestand aus ILIAS 9',
+        'text' => 'Altbestand aus ILIAS ' . $source_major,
         'image' => ['path' => 'images/pixel.png', 'mime' => 'image/png', 'width' => 1, 'height' => 1],
     ], JSON_THROW_ON_ERROR));
     $zip->addFromString('content/images/pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
@@ -53,7 +66,7 @@ function fixture(string $path): void
 H5P.UpgradeFixture = (function ($) {
   function Fixture(params, id, extras) {
     H5P.EventDispatcher.call(this);
-    var clicks = extras && extras.previousState ? extras.previousState.clicks : 0;
+    var clicks = extras && extras.previousState && typeof extras.previousState.clicks === 'number' ? extras.previousState.clicks : 0;
     this.getCurrentState = function () { return {clicks: clicks, marker: 'Altzustand äöü'}; };
     this.attach = function (container) {
       container.addClass('h5p-upgrade-fixture');
@@ -115,9 +128,9 @@ try {
     global $DIC;
     $plugin = $DIC['component.factory']->getPlugin('xhfp');
     if ($action === 'install') {
-        check(getenv('ILIAS_DB_HOST') === 'mysql9', 'Install only in ILIAS 9 source');
+        check(getenv('ILIAS_DB_HOST') === $source_host, 'Install only in source');
         $plugin->install();
-        check($plugin->update(), 'Upstream plugin installed with database updates');
+        check($plugin->update(), 'Pinned source plugin installed with database updates');
     } elseif ($action === 'activate') {
         check($plugin->activate(), 'Activate plugin');
     } else {
@@ -126,12 +139,12 @@ try {
         $repositories = $container->getRepositoryFactory();
         $storage = CLIENT_WEB_DIR . '/h5p';
         if ($action === 'seed') {
-            check(getenv('ILIAS_DB_HOST') === 'mysql9', 'Seed only in ILIAS 9 source');
+            check(getenv('ILIAS_DB_HOST') === $source_host, 'Seed only in source');
+            check(str_starts_with((new ilSetting())->get('ilias_version'), $source_major . '.'), 'Expected source ILIAS version');
             check(!is_file('/upgrade-backup/seed.json'), 'Do not overwrite an existing seed');
-            check($plugin->getVersion() === '6.5.1', 'Unmodified upstream plugin 6.5.1');
-            fixture('/tmp/upgrade-fixture.h5p');
+            check($plugin->getVersion() === $source_plugin, 'Pinned source plugin ' . $source_plugin);
             $object = new ilObjH5P();
-            $object->setTitle('ILIAS 9 Upgrade – Altbestand äöü');
+            $object->setTitle('ILIAS ' . $source_major . ' Upgrade – Altbestand äöü');
             $object->create();
             $object->createReference();
             $object->putInTree(1);
@@ -144,9 +157,9 @@ try {
             );
             $ids = [];
             foreach (['div', 'iframe'] as $embed) {
-                fixture('/tmp/upgrade-fixture.h5p');
+                fixture('/tmp/upgrade-fixture.h5p', $source_major);
                 $imported = $importer->import('<xhfp_h5p_export title="Altbestand" path="upgrade-fixture.h5p"/>', $object->getId());
-                check(count($imported) === 1, 'ILIAS 9 import: ' . $embed . ' ' . implode('; ', $container->getKernelFramework()->getMessages('error')));
+                check(count($imported) === 1, 'Source import: ' . $embed . ' ' . implode('; ', $container->getKernelFramework()->getMessages('error')));
                 $ids[] = $imported[0];
                 $content = $repositories->content()->getContent($imported[0]);
                 $content->setEmbedType($embed);
@@ -167,15 +180,15 @@ try {
             file_put_contents('/upgrade-backup/seed.json', json_encode($seed, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
             echo json_encode($seed, JSON_THROW_ON_ERROR) . "\n";
         } elseif ($action === 'snapshot') {
-            check(getenv('ILIAS_DB_HOST') === 'mysql9', 'Snapshot only from ILIAS 9 source');
-            check(!is_file('/upgrade-backup/manifest9.json'), 'Do not overwrite the frozen baseline');
+            check(getenv('ILIAS_DB_HOST') === $source_host, 'Snapshot only from source');
+            check(!is_file($manifest_path), 'Do not overwrite the frozen baseline');
             $seed = json_decode(file_get_contents('/upgrade-backup/seed.json'), true, 512, JSON_THROW_ON_ERROR);
             check(count($repositories->result()->getResultsByObject($seed['obj_id'])) > 0, 'Source contains scored results');
             $object = ilObjectFactory::getInstanceByRefId($seed['ref_id']);
             $object->setSolveOnlyOnce(true);
             $object->update();
-            // Produce export artifacts with the original ILIAS 9 plugin.
-            $working = ILIAS_DATA_DIR . '/' . CLIENT_ID . '/upgrade9-export';
+            // Produce export artifacts with the pinned source plugin.
+            $working = ILIAS_DATA_DIR . '/' . CLIENT_ID . '/' . $export_directory;
             mkdir($working, 0770, true);
             $exporter = new ilH5PContentExporter(
                 $repositories->content(), $DIC->filesystem()->web(), $DIC->filesystem()->storage(),
@@ -188,11 +201,13 @@ try {
                 'tables' => tableSnapshot($DIC->database()), 'files' => fileSnapshot($storage),
                 'export_files' => fileSnapshot($working),
             ];
-            file_put_contents('/upgrade-backup/manifest9.json', json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
+            file_put_contents($manifest_path, json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
             echo 'SOURCE_VERSION=' . $manifest['ilias'] . "\n";
             echo 'SNAPSHOT_TABLES=' . count($manifest['tables']) . " FILES=" . count($manifest['files']) . "\n";
         } elseif ($action === 'verify') {
-            $manifest = json_decode(file_get_contents('/upgrade-backup/manifest9.json'), true, 512, JSON_THROW_ON_ERROR);
+            $expected_major = getenv('ILIAS_DB_HOST') === $target_host ? $target_major : $source_major;
+            check(str_starts_with((new ilSetting())->get('ilias_version'), $expected_major . '.'), 'Expected verified ILIAS version');
+            $manifest = json_decode(file_get_contents($manifest_path), true, 512, JSON_THROW_ON_ERROR);
             $actual = tableSnapshot($DIC->database());
             foreach ($manifest['tables'] as $name => $expected) {
                 check(isset($actual[$name]) && $actual[$name] === $expected, 'All rows unchanged: ' . $name);
@@ -203,21 +218,22 @@ try {
                 check(($files[$path] ?? null) === $sha256, 'File SHA256 unchanged: ' . $path);
             }
             check(count($files) === count($manifest['files']), 'H5P file count unchanged');
-            check(fileSnapshot(ILIAS_DATA_DIR . '/' . CLIENT_ID . '/upgrade9-export') === $manifest['export_files'], 'Old XML and H5P exports preserved');
+            check(fileSnapshot(ILIAS_DATA_DIR . '/' . CLIENT_ID . '/' . $export_directory) === $manifest['export_files'], 'Old XML and H5P exports preserved');
             $seed = $manifest['seed'];
             $object = ilObjectFactory::getInstanceByRefId($seed['ref_id']);
             check($object->getId() === $seed['obj_id'] && $object->isOnline() && $object->isSolveOnlyOnce(), 'Object IDs, online and solve-once settings preserved');
+            check($object->getTitle() === 'ILIAS ' . $source_major . ' Upgrade – Altbestand äöü', 'Repository Unicode title preserved');
             $state = $repositories->content()->getContentStateOfUser($seed['content_ids'][1], $seed['user_id']);
             check($state !== null && json_decode($state->getData(), true)['clicks'] === 7, 'Saved state preserved');
             check(count($repositories->result()->getResultsByObject($seed['obj_id'])) > 0, 'Old results still readable');
             echo 'VERIFIED_VERSION=' . (new ilSetting())->get('ilias_version') . ' PLUGIN=' . $plugin->getVersion() . "\n";
         } else {
-            check(getenv('ILIAS_DB_HOST') === 'mysql10', 'Post-upgrade tests only on ILIAS 10 copy');
-            $manifest = json_decode(file_get_contents('/upgrade-backup/manifest9.json'), true, 512, JSON_THROW_ON_ERROR);
+            check(getenv('ILIAS_DB_HOST') === $target_host, 'Post-upgrade tests only on target copy');
+            $manifest = json_decode(file_get_contents($manifest_path), true, 512, JSON_THROW_ON_ERROR);
             $seed = $manifest['seed'];
-            $working = ILIAS_DATA_DIR . '/' . CLIENT_ID . '/upgrade9-export';
+            $working = ILIAS_DATA_DIR . '/' . CLIENT_ID . '/' . $export_directory;
             $new = new ilObjH5P();
-            $new->setTitle('Reimport of ILIAS 9 export');
+            $new->setTitle('Reimport of ILIAS ' . $source_major . ' export');
             $new->create();
             $new->createReference();
             $new->putInTree(1);
@@ -227,7 +243,7 @@ try {
             $importer = new ilH5PImporter();
             $importer->setImportDirectory($working);
             $importer->importXmlRepresentation('xhfp', (string) $seed['obj_id'], file_get_contents($working . '/contents.xml'), $mapping);
-            check(count($repositories->content()->getContentsByObject($new->getId())) === 2, 'Reimport of original ILIAS 9 XML/H5P exports');
+            check(count($repositories->content()->getContentsByObject($new->getId())) === 2, 'Reimport of original source XML/H5P exports');
             $source = ilObjectFactory::getInstanceByRefId($seed['ref_id']);
             $clone = $source->cloneObject(1);
             check($clone instanceof ilObjH5P, 'Clone upgraded repository object');

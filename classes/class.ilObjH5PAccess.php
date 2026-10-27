@@ -74,7 +74,7 @@ class ilObjH5PAccess extends ilObjectPluginAccess
         string $permission,
         int $ref_id,
         int $obj_id,
-        int $user_id = null
+        ?int $user_id = null
     ): bool {
         $user_id = $user_id ?? $this->user->getId();
 
