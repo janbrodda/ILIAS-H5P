@@ -3,7 +3,7 @@
 ## Ausgangspunkt
 
 - Upstream: https://github.com/srsolutionsag/H5P.git (`upstream`)
-- Eigenes Repository: ssh://git@codeberg.org/janbrodda/ILIAS-H5P.git (`origin`)
+- Eigenes Repository: git@github.com:janbrodda/ILIAS-H5P.git (`origin`, öffentlich: https://github.com/janbrodda/ILIAS-H5P)
 - Basis: `release_9`, Commit `b0b70ed6c0e7c84b38f6c2b0fe56f7b86b9e9176`, Plugin 6.5.1.
 - Die vollständige Git-Historie und sämtliche beim Abruf verfügbaren Tags
   wurden übernommen, ohne Historie umzuschreiben.
@@ -43,7 +43,7 @@ git push origin --tags
 git push -u origin release_10
 ```
 
-Den Default-Branch auf Codeberg anschließend bewusst auswählen. Der Branchname
+Den Default-Branch auf GitHub anschließend bewusst auswählen. Der Branchname
 `release_10` bedeutet während der Entwicklung keine Produktionsfreigabe.
 `origin` ist lokal als Standard-Push-Remote konfiguriert; `upstream` dient dem
 Abruf. Die README-Installationsanweisung stammt noch vom Upstream und muss vor
