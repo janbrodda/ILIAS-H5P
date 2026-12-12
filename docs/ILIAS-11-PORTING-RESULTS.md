@@ -2,7 +2,7 @@
 
 Stand: 27.10.2026. Branch `release_11`, abgezweigt von `release_10` bei
 Commit **`3df16ee6`**. Die 10er-Linie samt historischen Branches und 120
-Upstream-Tags wurde vor Beginn nach Codeberg gepusht.
+Upstream-Tags wurde vor Beginn nach Codeberg gepusht (das Repository ist inzwischen auf GitHub umgezogen).
 
 Plugin-Metadaten: **8.0.0-dev**, ILIAS **11.0–11.999**, PHP **>=8.3 <8.5**.
 Keine Produktionsfreigabe. Der 10er-Stand und seine Testdaten wurden für diese

@@ -132,7 +132,7 @@ Vorhandensein beweist weder einen Bruch noch die korrekte Weiterleitung im Plugi
   H5P-Konstruktor abgleichen.
 - `.gitlab-ci.yml` verwendet noch ein ILIAS-7/PHP-7.4-Review-Image und eine externe
   sr.solutions-Vorlage. Das ist keine für diesen Fork nutzbare 10/11-Testpipeline.
-  Eine zur Codeberg-Umgebung passende CI erst nach Klärung verfügbarer Runner
+  Eine zur GitHub-Umgebung passende CI (z. B. GitHub Actions) erst nach Klärung verfügbarer Runner
   einrichten; keine funktionierende GitLab-Infrastruktur voraussetzen.
 
 Lokal ausgeführte Basisprüfungen:
