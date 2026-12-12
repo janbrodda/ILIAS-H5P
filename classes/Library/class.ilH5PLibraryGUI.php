@@ -93,7 +93,7 @@ class ilH5PLibraryGUI extends ilH5PAbstractGUI
         $this->render([
             $filter,
             $this->getLibraryOverviewBuilder()->buildTable($libraries),
-            $this->components->legacy($this->getLastRefreshHtml()),
+            $this->components->legacy()->content($this->getLastRefreshHtml()),
         ]);
     }
 
